@@ -2,8 +2,6 @@ module github.com/blinklabs-io/cardano-compose-stacks/antithesis/dingo-praos
 
 go 1.26.10
 
-toolchain go1.26.7
-
 require (
 	github.com/antithesishq/antithesis-sdk-go v0.7.0
 	github.com/stretchr/testify v1.12.1

@@ -94,7 +94,7 @@ func TestParseInsufficientDocs(t *testing.T) {
 func TestLoad(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "testnet.yaml")
-	require.NoError(t, os.WriteFile(path, []byte(testYAML), 0644))
+	require.NoError(t, os.WriteFile(path, []byte(testYAML), 0o644))
 
 	cfg, err := Load(path)
 	require.NoError(t, err)
