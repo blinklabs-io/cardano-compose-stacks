@@ -486,6 +486,7 @@ func (a *Analyzer) reportSafetyAssertions(snap *MetricsSnapshot) {
 				"max_fork_depth", a.cfg.MaxForkDepth,
 				"lagging_nodes", laggingNodes(snap.ChainTipByNode),
 				"tip_by_node", snap.ChainTipByNode,
+				"measured_fork_depth", a.forkProbe.DepthSummary(),
 			)
 		}
 	}

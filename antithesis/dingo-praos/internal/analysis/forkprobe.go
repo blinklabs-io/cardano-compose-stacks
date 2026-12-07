@@ -273,6 +273,19 @@ func (p *ForkProbe) MaxForkDepth() int { return p.maxDepth }
 
 func (p *ForkProbe) currentDepth() int { return p.curDepth }
 
+// DepthSummary reports the measured cluster fork depth: the deepest seen, the
+// current one, the node holding the longest chain and the node that sat
+// deepest off it, each tip as hash@slot.
+func (p *ForkProbe) DepthSummary() map[string]interface{} {
+	return map[string]interface{}{
+		"max":     p.maxDepth,
+		"current": p.curDepth,
+		"leader":  p.leaderNode,
+		"deepest": p.deepestNode,
+		"tips":    p.tree.tipLabels(),
+	}
+}
+
 // NodeRestarted ends a node's shutdown window. A log rewritten from its start
 // means the process restarted, so a fatal entry in the new log is not excused
 // by a stop recorded in the old one.

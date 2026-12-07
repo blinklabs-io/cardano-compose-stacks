@@ -386,3 +386,22 @@ func TestForkProbeLeaderNodeStaysWithTheDepthMaximum(t *testing.T) {
 	require.Equal(t, "p2", a.details["leader_node"], "leader must match the deepest fork")
 	require.Equal(t, "p1", a.details["deepest_node"])
 }
+
+func TestForkProbeDepthSummaryNamesTheDeepestNode(t *testing.T) {
+	rec := &recorder{}
+	p := NewForkProbe(40, rec.sink())
+	for i, h := range []string{"aa000001", "aa000002"} {
+		ts := fmt.Sprintf("2026-10-15T10:00:%02dZ", i+1)
+		p.Observe("p1", dingoMsgLine(ts, fullHash(h), i+1))
+		p.Observe("p2", dingoMsgLine(ts, fullHash(h), i+1))
+	}
+	p.Observe("p1", dingoMsgLine("2026-10-15T10:00:03Z", fullHash("ee000003"), 3))
+	for i, h := range []string{"dd000003", "dd000004"} {
+		p.Observe("p2", dingoMsgLine(fmt.Sprintf("2026-10-15T10:00:%02dZ", 3+i), fullHash(h), 3+i))
+	}
+	p.Report()
+	sum := p.DepthSummary()
+	require.Equal(t, 1, sum["max"])
+	require.Equal(t, "p2", sum["leader"])
+	require.Equal(t, "p1", sum["deepest"])
+}
