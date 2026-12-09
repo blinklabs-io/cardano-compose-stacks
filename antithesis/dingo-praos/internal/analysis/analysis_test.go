@@ -16,6 +16,7 @@ package analysis
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -268,4 +269,44 @@ func TestLaggingNodesNamesEveryNodeAtTheMinimumTip(t *testing.T) {
 	require.Equal(t, []string{"p3"}, laggingNodes(map[string]uint64{"p1": 900, "p2": 899, "p3": 751}))
 	require.Equal(t, []string{"p2", "p4"}, laggingNodes(map[string]uint64{"p1": 900, "p4": 751, "p2": 751}))
 	require.Nil(t, laggingNodes(map[string]uint64{"p1": 900, "p2": 900}), "nodes that agree are not lagging")
+}
+
+// The sync-lag line must carry the fork depth of the lines read in the same
+// pass, so it agrees with the fork-depth assertion reported in that pass.
+func TestAnalyzerCheck_SyncLagCarriesThisPassForkDepth(t *testing.T) {
+	logDir := t.TempDir()
+	var p1, p2 strings.Builder
+	for i, h := range []string{"aa000001", "aa000002"} {
+		ts := fmt.Sprintf("2026-10-15T10:00:%02dZ", i+1)
+		p1.WriteString(dingoMsgLine(ts, fullHash(h), i+1) + "\n")
+		p2.WriteString(dingoMsgLine(ts, fullHash(h), i+1) + "\n")
+	}
+	p1.WriteString(dingoMsgLine("2026-10-15T10:00:03Z", fullHash("ee000003"), 3) + "\n")
+	for i, h := range []string{"dd000003", "dd000004"} {
+		p2.WriteString(dingoMsgLine(fmt.Sprintf("2026-10-15T10:00:%02dZ", 3+i), fullHash(h), 3+i) + "\n")
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(logDir, "p1.log"), []byte(p1.String()), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(logDir, "p2.log"), []byte(p2.String()), 0o644))
+
+	var out strings.Builder
+	analyzer := NewAnalyzer(
+		&Config{LogDir: logDir, MaxForkDepth: 40, EpochLength: 500},
+		slog.New(slog.NewJSONHandler(&out, nil)),
+	)
+	analyzer.check()
+
+	var syncLag map[string]interface{}
+	for _, line := range strings.Split(strings.TrimSpace(out.String()), "\n") {
+		var rec map[string]interface{}
+		require.NoError(t, json.Unmarshal([]byte(line), &rec))
+		if rec["msg"] == "sync-lag" {
+			syncLag = rec
+		}
+	}
+	require.NotNil(t, syncLag, "sync-lag line was not logged")
+	depth, ok := syncLag["measured_fork_depth"].(map[string]interface{})
+	require.True(t, ok)
+	require.EqualValues(t, 1, depth["current"])
+	require.EqualValues(t, 1, depth["max"])
+	require.Equal(t, "p1", depth["deepest"])
 }
