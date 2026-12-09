@@ -273,9 +273,11 @@ func (p *ForkProbe) MaxForkDepth() int { return p.maxDepth }
 
 func (p *ForkProbe) currentDepth() int { return p.curDepth }
 
-// DepthSummary reports the measured cluster fork depth: the deepest seen, the
-// current one, the node holding the longest chain and the node that sat
-// deepest off it, each tip as hash@slot.
+// DepthSummary reports the measured cluster fork depth as of the last Report:
+// the deepest seen, the current one, and each node's tip as hash@slot.
+// leader and deepest name the node holding the longest chain and the node
+// that sat deepest off it when the deepest fork was measured; both stay
+// empty until a fork of depth 1 or more is seen.
 func (p *ForkProbe) DepthSummary() map[string]interface{} {
 	return map[string]interface{}{
 		"max":     p.maxDepth,

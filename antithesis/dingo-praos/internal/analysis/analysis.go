@@ -146,12 +146,14 @@ func (a *Analyzer) check() {
 	a.readNewLines()
 	snap := a.metrics.Snapshot()
 	a.reportObservability(snap)
+	// The fork probe holds this pass's chain events until Report replays
+	// them, and the sync-lag line reads its measured depth.
+	a.forkProbe.Report()
 	a.reportSafetyAssertions(&snap)
 	if a.ingestion.nodeEvents > 0 {
 		a.reportLivenessAssertions(&snap)
 	}
 	a.reportReachable(&snap)
-	a.forkProbe.Report()
 	a.reportDivergence(&snap)
 	a.reportApps(&snap)
 }

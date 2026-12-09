@@ -404,4 +404,22 @@ func TestForkProbeDepthSummaryNamesTheDeepestNode(t *testing.T) {
 	require.Equal(t, 1, sum["max"])
 	require.Equal(t, "p2", sum["leader"])
 	require.Equal(t, "p1", sum["deepest"])
+	require.Equal(t, 1, sum["current"])
+	require.Equal(t, map[string]string{"p1": "ee000003@3", "p2": "dd000004@4"}, sum["tips"])
+}
+
+func TestForkProbeDepthSummaryNamesNoNodesWithoutAFork(t *testing.T) {
+	rec := &recorder{}
+	p := NewForkProbe(40, rec.sink())
+	for i, h := range []string{"aa000001", "aa000002"} {
+		ts := fmt.Sprintf("2026-10-15T10:00:%02dZ", i+1)
+		p.Observe("p1", dingoMsgLine(ts, fullHash(h), i+1))
+		p.Observe("p2", dingoMsgLine(ts, fullHash(h), i+1))
+	}
+	p.Report()
+	sum := p.DepthSummary()
+	require.Equal(t, 0, sum["max"])
+	require.Equal(t, "", sum["leader"])
+	require.Equal(t, "", sum["deepest"])
+	require.Equal(t, map[string]string{"p1": "aa000002@2", "p2": "aa000002@2"}, sum["tips"])
 }
