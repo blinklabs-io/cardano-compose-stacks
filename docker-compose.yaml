@@ -2,7 +2,7 @@
 services:
   cardano-node:
     container_name: cardano-node
-    image: ghcr.io/blinklabs-io/cardano-node:${CARDANO_NODE_VERSION:-11.1.3}
+    image: ghcr.io/blinklabs-io/cardano-node:${CARDANO_NODE_VERSION:-11.2.4}
     environment:
       - NETWORK=${NETWORK:-mainnet}
     volumes:
@@ -269,7 +269,7 @@ services:
 
   dingo:
     container_name: dingo
-    image: ghcr.io/blinklabs-io/dingo:${DINGO_VERSION:-0.96.2}
+    image: ghcr.io/blinklabs-io/dingo:${DINGO_VERSION:-0.99.0}
     environment:
       - CARDANO_NETWORK=${NETWORK:-mainnet}
       - DINGO_METRICS_BIND_ADDR=0.0.0.0
