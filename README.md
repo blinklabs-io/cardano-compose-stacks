@@ -22,6 +22,7 @@ This docker-compose setup provides a comprehensive environment for running Carda
 
 - [Dingo Praos Antithesis harness](antithesis/dingo-praos/README.md)
 - [Dingo archive node demo](dingo-archive-demo/README.md)
+- [Quantum Dingo post-quantum testnet relay](quantum-dingo/README.md)
 
 ## How to Start Services
 
