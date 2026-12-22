@@ -1,0 +1,28 @@
+{
+  "bootstrapPeers": [],
+  "localRoots": [],
+  "publicRoots": [
+    {
+      "accessPoints": [
+        {
+          "address": "relay-1.quantum-dingo.uplc.dev",
+          "port": 3001
+        },
+        {
+          "address": "relay-2.quantum-dingo.uplc.dev",
+          "port": 3001
+        },
+        {
+          "address": "relay1.quantum-dingo.blinklabs.cloud",
+          "port": 3001
+        },
+        {
+          "address": "relay2.quantum-dingo.blinklabs.cloud",
+          "port": 3001
+        }
+      ],
+      "advertise": true
+    }
+  ],
+  "useLedgerAfterSlot": 0
+}

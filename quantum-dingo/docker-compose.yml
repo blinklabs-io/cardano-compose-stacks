@@ -1,0 +1,38 @@
+name: quantum-dingo
+
+services:
+  dingo:
+    container_name: quantum-dingo
+    image: ${DINGO_IMAGE:-quantum-dingo:pq-prototype}
+    build:
+      # Released Dingo images cannot validate this network's post-quantum
+      # blocks; only the pq-prototype branch can.
+      context: https://github.com/blinklabs-io/dingo.git#${DINGO_REF:-pq-prototype}
+      target: final
+    environment:
+      - CARDANO_NETWORK=custom
+      - CARDANO_NETWORK_MAGIC=165
+      - CARDANO_CONFIG=/config/config.json
+      - CARDANO_TOPOLOGY=/config/topology.json
+      # The network has no Mithril or genesis snapshot; sync from genesis.
+      - DINGO_GENESIS_BOOTSTRAP_ENABLED=false
+      - DINGO_PEER_SHARING=true
+      - DINGO_ADVERTISE_ADDRESS=${DINGO_ADVERTISE_ADDRESS:-}
+      - DINGO_METRICS_BIND_ADDR=0.0.0.0
+    volumes:
+      - ./config:/config:ro
+      - quantum-dingo-data:/data/db
+      - quantum-dingo-ipc:/ipc
+    restart: on-failure
+    ports:
+      - ${DINGO_NODE_PORT:-3001}:3001
+      - 127.0.0.1:${DINGO_METRICS_PORT:-12798}:12798
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "200k"
+        max-file: "10"
+
+volumes:
+  quantum-dingo-data:
+  quantum-dingo-ipc:
