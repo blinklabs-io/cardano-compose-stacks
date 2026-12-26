@@ -102,8 +102,8 @@ services:
   # p1 — Dingo instrumented block producer (pool 1)
   # --------------------------------------------------------------------------
   p1:
-    # Source: blinklabs-io/dingo@28950b76e116fbb65680df8b5a62e02bfd494e65
-    image: ghcr.io/blinklabs-io/dingo@sha256:404c426343f91f2b393100762ec708c308bda8af39405b732e296cf93ac40520
+    # Source: blinklabs-io/dingo@469862977805e0132fae0b45a0978e71b2705d07
+    image: ghcr.io/blinklabs-io/dingo@sha256:e9f8e11dce6aef5bbc12e19cefdf5f8350579c39f57657959eb65b49eb72daca
     platform: linux/amd64
     pull_policy: never
     init: true
